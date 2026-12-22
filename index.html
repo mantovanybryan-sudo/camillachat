@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vamos conversar?</title>
+  <meta name="description" content="Clique para iniciar uma conversa agora.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f0f4f8;
+      --card: #ffffff;
+      --primary: #25a35a;
+      --primary-dark: #1e8a4c;
+      --primary-soft: #e8f7ee;
+      --text: #1f2d3d;
+      --muted: #6b7c8f;
+      --bubble-in: #ffffff;
+      --bubble-shadow: 0 2px 8px rgba(31, 45, 61, 0.08);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: var(--text);
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(37, 163, 90, 0.10) 0%, transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(37, 163, 90, 0.08) 0%, transparent 40%);
+    }
+
+    .chat-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border-radius: 28px;
+      box-shadow: 0 20px 60px rgba(31, 45, 61, 0.12), 0 2px 8px rgba(31, 45, 61, 0.06);
+      overflow: hidden;
+      animation: floatIn 0.6s ease-out both;
+    }
+
+    @keyframes floatIn {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Header */
+    .chat-header {
+      background: linear-gradient(135deg, #2bbf6a 0%, #1e8a4c 100%);
+      padding: 22px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #fff;
+    }
+
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+      position: relative;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar .status-dot {
+      position: absolute;
+      bottom: 1px;
+      right: 1px;
+      width: 14px;
+      height: 14px;
+      background: #7dffb0;
+      border: 2.5px solid #24a85d;
+      border-radius: 50%;
+    }
+
+    .header-info h1 {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 0.1px;
+      margin-bottom: 4px;
+    }
+
+    .header-info .status {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.88);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status .pulse {
+      width: 7px;
+      height: 7px;
+      background: #7dffb0;
+      border-radius: 50%;
+      display: inline-block;
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    /* Chat body */
+    .chat-body {
+      padding: 28px 22px 20px;
+      background: #eef5f1;
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2325a35a' fill-opacity='0.035'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .day-divider {
+      align-self: center;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 10px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+      margin-bottom: 6px;
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+    }
+
+    .message {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      max-width: 88%;
+      animation: msgIn 0.4s ease-out both;
+    }
+
+    .message.msg-1 { animation-delay: 0.25s; }
+    .message.msg-2 { animation-delay: 0.7s; }
+    .message.msg-3 { animation-delay: 1.2s; }
+
+    @keyframes msgIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .msg-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #d9efe3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .msg-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .bubble {
+      background: var(--bubble-in);
+      padding: 12px 14px 8px;
+      border-radius: 4px 18px 18px 18px;
+      box-shadow: var(--bubble-shadow);
+      position: relative;
+    }
+
+    .bubble p {
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .bubble .time {
+      display: block;
+      text-align: right;
+      font-size: 11px;
+      color: #8a9aaa;
+    }
+
+    .bubble .emoji {
+      font-size: 22px;
+      line-height: 1.3;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* Typing indicator */
+    .typing {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 14px 16px;
+      background: var(--bubble-in);
+      border-radius: 4px 18px 18px 18px;
+      box-shadow: var(--bubble-shadow);
+      align-self: flex-start;
+      margin-left: 38px;
+      animation: msgIn 0.4s ease-out 1.7s both;
+    }
+
+    .typing span {
+      width: 7px;
+      height: 7px;
+      background: #a8b8c6;
+      border-radius: 50%;
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+
+    .typing span:nth-child(2) { animation-delay: 0.15s; }
+    .typing span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+      30% { transform: translateY(-5px); opacity: 1; }
+    }
+
+    /* Footer / CTA */
+    .chat-footer {
+      padding: 22px 24px 26px;
+      background: #fff;
+      border-top: 1px solid #edf1f4;
+      text-align: center;
+    }
+
+    .footer-text {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .btn-chat {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 16px 24px;
+      background: linear-gradient(135deg, #2bbf6a 0%, #1f9a56 100%);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      font-family: inherit;
+      text-decoration: none;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(37, 163, 90, 0.30);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-chat:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(37, 163, 90, 0.38);
+      filter: brightness(1.03);
+    }
+
+    .btn-chat:active {
+      transform: translateY(0);
+      box-shadow: 0 4px 12px rgba(37, 163, 90, 0.25);
+    }
+
+    .btn-chat svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    .secure-note {
+      margin-top: 14px;
+      font-size: 11px;
+      color: #9aa8b5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .secure-note svg {
+      width: 12px;
+      height: 12px;
+      fill: #9aa8b5;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 420px) {
+      .chat-body {
+        padding: 24px 16px 18px;
+        min-height: 240px;
+      }
+      .chat-footer {
+        padding: 20px 18px 22px;
+      }
+      .bubble p {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="chat-card" aria-label="Convite para conversa">
+    <header class="chat-header">
+      <div class="avatar">
+        <img src="11db2a7d-071e-4175-aa96-b5d64919446f.jpg" alt="Foto de perfil">
+        <span class="status-dot" aria-hidden="true"></span>
+      </div>
+      <div class="header-info">
+        <h1>Atendimento Online</h1>
+        <p class="status"><span class="pulse" aria-hidden="true"></span>Online agora</p>
+      </div>
+    </header>
+
+    <div class="chat-body">
+      <div class="day-divider">Hoje</div>
+
+      <div class="message msg-1">
+        <div class="msg-avatar" aria-hidden="true"><img src="11db2a7d-071e-4175-aa96-b5d64919446f.jpg" alt=""></div>
+        <div class="bubble">
+          <p>Oi! Tudo bem? <span aria-hidden="true">👋</span></p>
+          <span class="time" id="time1">Agora</span>
+        </div>
+      </div>
+
+      <div class="message msg-2">
+        <div class="msg-avatar" aria-hidden="true"><img src="11db2a7d-071e-4175-aa96-b5d64919446f.jpg" alt=""></div>
+        <div class="bubble">
+          <p>Fico feliz em te ver por aqui! Estou disponível para conversar.</p>
+          <span class="time" id="time2">Agora</span>
+        </div>
+      </div>
+
+      <div class="message msg-3">
+        <div class="msg-avatar" aria-hidden="true"><img src="11db2a7d-071e-4175-aa96-b5d64919446f.jpg" alt=""></div>
+        <div class="bubble">
+          <p>É só clicar no botão abaixo para começarmos. <strong>Vamos conversar?</strong></p>
+          <span class="time" id="time3">Agora</span>
+        </div>
+      </div>
+
+      <div class="typing" aria-label="Digitando">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <div class="chat-footer">
+      <p class="footer-text">Clique abaixo para iniciar a conversa</p>
+      <a class="btn-chat" href="https://engaging-quotations-eating-necessarily.trycloudflare.com/yqemkzyizxce8j2m" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 2H4C2.9 2 2 2.9 2 4v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.2L4 17.2V4h16v12z"/>
+          <path d="M7 9h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2z"/>
+        </svg>
+        Iniciar conversa
+      </a>
+      <p class="secure-note">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+        </svg>
+        Conexão segura e privada
+      </p>
+    </div>
+  </main>
+
+  <script>
+    // Exibe horários realistas nas mensagens
+    (function () {
+      function fmt(date) {
+        return date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      }
+      var now = new Date();
+      var t1 = new Date(now.getTime() - 2 * 60000);
+      var t2 = new Date(now.getTime() - 1 * 60000);
+      var t3 = new Date(now.getTime());
+      var e1 = document.getElementById('time1');
+      var e2 = document.getElementById('time2');
+      var e3 = document.getElementById('time3');
+      if (e1) e1.textContent = fmt(t1);
+      if (e2) e2.textContent = fmt(t2);
+      if (e3) e3.textContent = fmt(t3);
+    })();
+  </script>
+</body>
+</html>
